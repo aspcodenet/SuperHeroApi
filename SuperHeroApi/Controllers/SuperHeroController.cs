@@ -39,6 +39,7 @@ namespace SuperHeroApi.Controllers
         }
 
 
+        // Vad händer?  returvärdet , validering!!!
 
         [HttpPut("{id}")]
         public async Task<ActionResult<SuperHero>> UpdateHero(int id, UpdateSuperHero updateHero)

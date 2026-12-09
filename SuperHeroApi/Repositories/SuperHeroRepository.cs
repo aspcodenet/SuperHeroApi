@@ -25,6 +25,7 @@ namespace SuperHeroApi.Repositories
 
         public SuperHero? GetById(int id)
         {
+            // SELECT * from BLA WHERE id=
             return dbContext.SuperHeroes.FirstOrDefault(h => h.Id == id);
         }
 

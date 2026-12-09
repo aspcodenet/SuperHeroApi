@@ -15,16 +15,19 @@ namespace SuperHeroApi.Services
 
         public List<SuperHero> GetAllSuperHeroes()
         {
+            // lofgik
             return superHeroRepository.GetAll();
         }
 
         public SuperHero? GetSuperHeroById(int id)
         {
+            // lofgik
             return superHeroRepository.GetById(id);
         }
 
         public SuperHero CreateSuperHero(SuperHero hero)
         {
+            // lofgik
             return superHeroRepository.Create(hero);
         }
 

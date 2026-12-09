@@ -10,7 +10,7 @@ POST https://localhost:7190/api/SuperHero
 Content-Type: application/json
 
 {
-    "name": "Thor33",
+    "name": "T",
     "firstName": "Thor33",
     "surName": "Odinson",
     "city": "Asgard"  

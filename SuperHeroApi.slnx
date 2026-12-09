@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="SuperHeroApi/SuperHeroApi.csproj" />
+  <Project Path="SuperHeroApiIntegrationTests/SuperHeroApiIntegrationTests.csproj" Id="71476ec4-e6db-40f7-ad1e-9665bbf2eb50" />
+  <Project Path="SuperHeroApiTests/SuperHeroApiTests.csproj" Id="cfe5cfba-33b2-45ce-839a-58ea516d04a3" />
 </Solution>
