@@ -14,6 +14,7 @@ namespace SuperHeroApi.Data
 
         public void MigrateData()
         {
+            dbContext.Database.EnsureCreated();
             dbContext.Database.Migrate();
             SeedData(); 
             dbContext.SaveChanges();

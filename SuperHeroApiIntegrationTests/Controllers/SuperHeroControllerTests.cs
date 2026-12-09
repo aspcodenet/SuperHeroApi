@@ -9,11 +9,11 @@ using System.Text;
 
 namespace SuperHeroApiIntegrationTests.Controllers
 {
-    public class SuperHeroControllerTests : IClassFixture<WebApplicationFactory<Program>>
+    public class SuperHeroControllerTests : IClassFixture<TestWebApplicationFactory<Program>>
     {
         private readonly HttpClient client;
 
-        public SuperHeroControllerTests(WebApplicationFactory<Program> factory )
+        public SuperHeroControllerTests(TestWebApplicationFactory<Program> factory )
         {
             client = factory.CreateClient();
         }
@@ -76,5 +76,38 @@ namespace SuperHeroApiIntegrationTests.Controllers
 
 
         }
+
+
+
+        // validering ?
+        [Fact]
+        public async Task CreateNew_WitOkValues_ReturnsOk()
+        {
+            // Arrange
+
+
+            var newHero = new
+            {
+                Name = "Stefan12345", // för kort
+                FirstName = "Stefan",
+                SurName = "Svensson",
+                City = "Stockholm"
+            };
+
+            var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(newHero), Encoding.UTF8, "application/json");
+
+            //ACT
+            var response = await client.PostAsync("/api/superhero", content);
+
+            //ASSERT
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+
+
+
+        }
+
+
+
     }
 }
