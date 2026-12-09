@@ -6,14 +6,21 @@ namespace SuperHeroApi.Data
     public class DataInitializer
     {
         private readonly ApplicationDbContext dbContext;
+        private readonly IHostEnvironment env;
 
-        public DataInitializer(ApplicationDbContext dbContext)
+        public DataInitializer(ApplicationDbContext dbContext, IHostEnvironment env)
         {
             this.dbContext = dbContext;
+            this.env = env;
         }
 
         public void MigrateData()
         {
+            //if running tests do Testing
+            if (env.IsEnvironment("Testing"))
+            {
+                return;
+            }
             dbContext.Database.Migrate();
             SeedData(); 
             dbContext.SaveChanges();

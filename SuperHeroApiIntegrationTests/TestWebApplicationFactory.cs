@@ -19,7 +19,7 @@ namespace SuperHeroApiIntegrationTests
         private SqliteConnection? connection = null;
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
-
+            builder.UseEnvironment("Testing");
             builder.ConfigureServices(services =>
             {
                 // 1. Remove DbContext, DbContextOptions, and internal EF Core 10 provider configs (avoids EF1001)
@@ -51,7 +51,9 @@ namespace SuperHeroApiIntegrationTests
 
                 // 3. Ensure schema exists before Program.cs startup/seeding runs
                 using var scope = services.BuildServiceProvider().CreateScope();
-                scope.ServiceProvider.GetRequiredService<DataInitializer>().MigrateData();
+                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                db.Database.EnsureDeleted();
+                db.Database.EnsureCreated();
             });
         }
     }
