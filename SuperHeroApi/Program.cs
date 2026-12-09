@@ -3,6 +3,8 @@
 
 using Microsoft.EntityFrameworkCore;
 using SuperHeroApi.Data;
+using SuperHeroApi.Repositories;
+using SuperHeroApi.Services;
 
 namespace SuperHeroApi
 {
@@ -19,6 +21,8 @@ namespace SuperHeroApi
             builder.Services.AddOpenApi();
 
             builder.Services.AddTransient<DataInitializer>();
+            builder.Services.AddTransient<ISuperHeroRepository, SuperHeroRepository>();
+            builder.Services.AddTransient<SuperHeroService>();
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
