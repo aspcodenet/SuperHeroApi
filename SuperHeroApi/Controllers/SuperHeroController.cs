@@ -14,6 +14,8 @@ namespace SuperHeroApi.Controllers
     public class SuperHeroController : ControllerBase
     {
         private SuperHeroService superHeroService;
+        //private ISuperHeroRepository superHeroRepository;
+        //private readonly ApplicationDbContext dbContext; // DBCONTEXT IMPLEMENTERAR Repository Pattern
 
         public SuperHeroController(SuperHeroService superHeroService)
         {
