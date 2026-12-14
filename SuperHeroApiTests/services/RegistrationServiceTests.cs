@@ -40,7 +40,7 @@ namespace SuperHeroApiTests.services
     public class RegistrationServiceTests  : IDisposable
     {
         private RegistrationService sut;
-        private ApplicationDbContext dbContext;
+        private ApplicationDbContext dbContext; // dbset = Repository + unitofwork
         private readonly SqliteConnection connection;
         private Mock<IEmailService> emailServiceMock;
 
