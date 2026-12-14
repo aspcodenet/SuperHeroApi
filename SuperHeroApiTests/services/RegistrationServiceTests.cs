@@ -1,4 +1,8 @@
-﻿using Moq;
+﻿using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Moq;
+using SuperHeroApi.Data;
+using SuperHeroApi.Models;
 using SuperHeroApi.Services;
 using System;
 using System.Collections.Generic;
@@ -33,10 +37,11 @@ namespace SuperHeroApiTests.services
     //    }
     //}
 
-    public class RegistrationServiceTests
+    public class RegistrationServiceTests  : IDisposable
     {
         private RegistrationService sut;
-        private Mock<IUserRegistrationRepository> userRegistrationRepositoryMock;
+        private ApplicationDbContext dbContext;
+        private readonly SqliteConnection connection;
         private Mock<IEmailService> emailServiceMock;
 
         public RegistrationServiceTests()
@@ -47,9 +52,18 @@ namespace SuperHeroApiTests.services
             //                         beroende av NÅT som implementerar IEmaiLService interface
             // InterfaceImplementation istf klass = då kanm man byta ut implementationen
 
-            userRegistrationRepositoryMock = new Mock<IUserRegistrationRepository>();
+            // One open in-memory SQLite connection keeps the database alive
+            connection = new SqliteConnection("DataSource=:memory:");
+            connection.Open();
+            var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseSqlite(connection)
+                .Options;
+            dbContext = new ApplicationDbContext(options);
+            dbContext.Database.EnsureCreated();
+
+
             emailServiceMock = new Mock<IEmailService>();
-            sut = new RegistrationService(userRegistrationRepositoryMock.Object, emailServiceMock.Object);
+            sut = new RegistrationService(dbContext, emailServiceMock.Object);
         }
 
         [Fact]
@@ -72,9 +86,15 @@ namespace SuperHeroApiTests.services
             // ARRANGE
             var userEmail = "stefan@hej.se";
             // vi ska se till att userRepository returnerar new UserRegistration()
-            userRegistrationRepositoryMock
-                .Setup(u => u.Get(userEmail))
-                .Returns(new UserRegistration());
+            dbContext.SuperHeroes.Add(new SuperHero
+            {
+                City = userEmail,
+                FirstName = userEmail,
+                Name = userEmail,
+                SurName = userEmail,
+            });
+            dbContext.SaveChanges();
+
 
             // public UserRegistartion Get(...){ return UserTegistration(); }
 
@@ -92,10 +112,6 @@ namespace SuperHeroApiTests.services
             var email = "stefan2@hej.se";
 
             //Säkerställa att  repot.Get(email) returnerat NULL
-            userRegistrationRepositoryMock
-                .Setup(u => u.Get(email))
-                .Returns((UserRegistration)null);
-
 
             // ACT
             var result = sut.RegisterUser(email);
@@ -104,7 +120,7 @@ namespace SuperHeroApiTests.services
             Assert.Equal(IRegistrationService.RegistrationStatus.Ok, result);
 
             // 
-            userRegistrationRepositoryMock.Verify(u => u.CreateNew(email), Times.Once);
+            Assert.True(dbContext.SuperHeroes.Any(e=>e.FirstName == email));
             //userRegistrationRepositoryMock.Verify(u => u.CreateNew(It.IsAny<string>()), Times.Once);
         }
 
@@ -113,9 +129,7 @@ namespace SuperHeroApiTests.services
         {
             //ARRANGE
             var email = "stefan45453@hej.se";
-            userRegistrationRepositoryMock
-                .Setup(u => u.Get(email))
-                .Returns((UserRegistration)null);
+
 
             //ACT
             sut.RegisterUser(email);
@@ -130,9 +144,10 @@ namespace SuperHeroApiTests.services
 
         }
 
-
-
-
-
+        public void Dispose()
+        {
+            dbContext.Dispose();
+            this.connection.Dispose();
+        }
     }
 }
