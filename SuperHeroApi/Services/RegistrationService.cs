@@ -1,14 +1,16 @@
-﻿using SuperHeroApi.Services;
+﻿using Microsoft.EntityFrameworkCore;
+using SuperHeroApi.Data;
+using SuperHeroApi.Services;
 
 public class RegistrationService : IRegistrationService
 {
-    private readonly IUserRegistrationRepository _userRegistrationRepository;
+    private readonly ApplicationDbContext dbContext;
     private readonly IEmailService _emailService;
 
-    public RegistrationService(IUserRegistrationRepository userRegistrationRepository,
+    public RegistrationService(ApplicationDbContext dbContext,
         IEmailService emailService)
     {
-        _userRegistrationRepository = userRegistrationRepository;
+        this.dbContext = dbContext;
         _emailService = emailService;
     }
 
@@ -39,7 +41,13 @@ public class RegistrationService : IRegistrationService
 
     private void SaveUser(string email)
     {
-        _userRegistrationRepository.CreateNew(email);
+        dbContext.SuperHeroes.Add(new SuperHeroApi.Models.SuperHero {
+            City = email,
+            FirstName = email,
+            Name = email,
+            SurName = email,
+        });
+        dbContext.SaveChanges();
     }
 
     private int GetNumberOfRegistrationsToday()
@@ -49,7 +57,7 @@ public class RegistrationService : IRegistrationService
 
     private bool UserExists(string email)
     {
-        return _userRegistrationRepository.Get(email) != null;
+        return dbContext.SuperHeroes.Any(e=>e.FirstName == email);
     }
 
     private bool VerifyEmailDomain(string email)
