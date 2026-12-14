@@ -1,4 +1,5 @@
-﻿using SuperHeroApi.Services;
+﻿using Moq;
+using SuperHeroApi.Services;
 using System;
 using System.Collections.Generic;
 using System.Reflection.Metadata;
@@ -6,37 +7,37 @@ using System.Text;
 
 namespace SuperHeroApiTests.services
 {
-    public class FakeUserRegistrationRepository : IUserRegistrationRepository
-    {
-        public bool CreateNewIsCalled = false;
-        public List<string> registeredEmails = new List<string>();
+    //public class FakeUserRegistrationRepository : IUserRegistrationRepository
+    //{
+    //    public bool CreateNewIsCalled = false;
+    //    public List<string> registeredEmails = new List<string>();
 
-        public void CreateNew(string email)
-        {
-            CreateNewIsCalled = true;
-            registeredEmails.Add(email);
-        }
+    //    public void CreateNew(string email)
+    //    {
+    //        CreateNewIsCalled = true;
+    //        registeredEmails.Add(email);
+    //    }
 
-        public UserRegistration Get(string email)
-        {
-            return registeredEmails.Contains(email) ? new UserRegistration() : null;
-        }
-    }
+    //    public UserRegistration Get(string email)
+    //    {
+    //        return new UserRegistration();
+    //    }
+    //}
 
-    public class FakeEmaiLService : IEmailService
-    {
-        public bool MethodHasBeenCalled;
-        public void SendEmail(string email)
-        {
-            MethodHasBeenCalled = true;
-        }
-    }
+    //public class FakeEmaiLService : IEmailService
+    //{
+    //    public bool MethodHasBeenCalled;
+    //    public void SendEmail(string email)
+    //    {
+    //        MethodHasBeenCalled = true;
+    //    }
+    //}
 
     public class RegistrationServiceTests
     {
         private RegistrationService sut;
-        private FakeUserRegistrationRepository fakeUserRegistrationRepository;
-        private FakeEmaiLService fakeEmaiLService;
+        private Mock<IUserRegistrationRepository> userRegistrationRepositoryMock;
+        private Mock<IEmailService> emailServiceMock;
 
         public RegistrationServiceTests()
         {
@@ -46,9 +47,9 @@ namespace SuperHeroApiTests.services
             //                         beroende av NÅT som implementerar IEmaiLService interface
             // InterfaceImplementation istf klass = då kanm man byta ut implementationen
 
-            fakeUserRegistrationRepository = new FakeUserRegistrationRepository();
-            fakeEmaiLService = new FakeEmaiLService();
-            sut = new RegistrationService(fakeUserRegistrationRepository, fakeEmaiLService);
+            userRegistrationRepositoryMock = new Mock<IUserRegistrationRepository>();
+            emailServiceMock = new Mock<IEmailService>();
+            sut = new RegistrationService(userRegistrationRepositoryMock.Object, emailServiceMock.Object);
         }
 
         [Fact]
@@ -70,8 +71,14 @@ namespace SuperHeroApiTests.services
         {
             // ARRANGE
             var userEmail = "stefan@hej.se";
-            fakeUserRegistrationRepository.CreateNew(userEmail);
+            // vi ska se till att userRepository returnerar new UserRegistration()
+            userRegistrationRepositoryMock
+                .Setup(u => u.Get(userEmail))
+                .Returns(new UserRegistration());
 
+            // public UserRegistartion Get(...){ return UserTegistration(); }
+
+         
             // ACT
             var result = sut.RegisterUser(userEmail);
 
@@ -83,8 +90,12 @@ namespace SuperHeroApiTests.services
         {
             //ARRANGE
             var email = "stefan2@hej.se";
-            fakeUserRegistrationRepository.registeredEmails.Clear();
-            fakeUserRegistrationRepository.CreateNewIsCalled = false;
+
+            //Säkerställa att  repot.Get(email) returnerat NULL
+            userRegistrationRepositoryMock
+                .Setup(u => u.Get(email))
+                .Returns((UserRegistration)null);
+
 
             // ACT
             var result = sut.RegisterUser(email);
@@ -93,7 +104,8 @@ namespace SuperHeroApiTests.services
             Assert.Equal(IRegistrationService.RegistrationStatus.Ok, result);
 
             // 
-            Assert.True(fakeUserRegistrationRepository.CreateNewIsCalled);
+            userRegistrationRepositoryMock.Verify(u => u.CreateNew(email), Times.Once);
+            //userRegistrationRepositoryMock.Verify(u => u.CreateNew(It.IsAny<string>()), Times.Once);
         }
 
         [Fact]
@@ -101,14 +113,19 @@ namespace SuperHeroApiTests.services
         {
             //ARRANGE
             var email = "stefan45453@hej.se";
-            fakeUserRegistrationRepository.registeredEmails.Clear();
-            fakeEmaiLService.MethodHasBeenCalled = false;
+            userRegistrationRepositoryMock
+                .Setup(u => u.Get(email))
+                .Returns((UserRegistration)null);
 
             //ACT
             sut.RegisterUser(email);
 
             //ASSERT
-            Assert.True(fakeEmaiLService.MethodHasBeenCalled);
+            //emailServiceMock.Verify(e => e.SendEmail(It.IsAny<string>()));
+
+            emailServiceMock.Verify(e => e.SendEmail(email), Times.Once);
+
+            //emailServiceMock.Verify(e => e.SendEmail(email), 1);
 
 
         }
